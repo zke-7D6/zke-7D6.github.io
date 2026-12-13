@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apply Tool — Aarush Jain</title>
+<style>
+  :root {
+    --navy: #1A2E4A;
+    --accent: #2563EB;
+    --accent-light: #EFF6FF;
+    --text: #111827;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --bg: #F9FAFB;
+    --white: #ffffff;
+    --green: #059669;
+    --green-light: #ECFDF5;
+    --amber: #D97706;
+    --amber-light: #FFFBEB;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header { background: var(--white); border-bottom: 1px solid var(--border); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; }
+  header .logo { font-size: 15px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; }
+  header .sub { font-size: 13px; color: var(--muted); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+  @media(max-width: 720px) { .container { grid-template-columns: 1fr; } }
+
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card-title svg { width: 16px; height: 16px; opacity: .7; }
+
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; margin-top: 14px; text-transform: uppercase; letter-spacing: .04em; }
+  label:first-of-type { margin-top: 0; }
+  input, textarea, select {
+    width: 100%; font-size: 14px; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--white); color: var(--text);
+    font-family: inherit; transition: border .15s;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+  textarea { resize: vertical; min-height: 90px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; transition: all .15s; font-family: inherit; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: var(--white); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--bg); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #047857; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+  .preview-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-size: 13px; line-height: 1.7; color: var(--text); white-space: pre-wrap; min-height: 200px; max-height: 420px; overflow-y: auto; font-family: inherit; }
+  .preview-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 8px; }
+  .subject-preview { font-size: 13px; font-weight: 600; color: var(--navy); background: var(--accent-light); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+
+  .targets { display: flex; flex-direction: column; gap: 8px; }
+  .target-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); cursor: pointer; transition: all .15s; }
+  .target-row:hover { border-color: var(--accent); background: var(--accent-light); }
+  .target-row.selected { border-color: var(--accent); background: var(--accent-light); }
+  .target-name { font-size: 13px; font-weight: 600; color: var(--text); flex: 1; }
+  .target-role { font-size: 12px; color: var(--muted); }
+  .target-meta { display: flex; gap: 6px; align-items: center; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .tag-high { background: #FEE2E2; color: #991B1B; }
+  .tag-med { background: #FEF3C7; color: #92400E; }
+  .tag-low { background: var(--bg); color: var(--muted); }
+  .tag-remote { background: var(--green-light); color: #065F46; }
+  .tag-delhi { background: #EDE9FE; color: #4C1D95; }
+
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-new { background: var(--accent); }
+  .dot-sent { background: var(--green); }
+  .dot-skip { background: var(--border); }
+
+  .stats-row { display: flex; gap: 12px; margin-bottom: 20px; }
+  .stat-pill { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 13px; color: var(--muted); }
+  .stat-pill span { font-weight: 600; color: var(--text); }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: white; padding: 12px 20px; border-radius: 10px; font-size: 14px; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; z-index: 100; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .full-width { grid-column: 1 / -1; }
+  .section-head { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .tracker-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tracker-table th { text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .tracker-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .tracker-table tr:last-child td { border-bottom: none; }
+  .tracker-table tr:hover td { background: var(--bg); }
+  .status-select { font-size: 12px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--text); cursor: pointer; }
+  .days-chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .days-chip.urgent { background: #FEE2E2; color: #991B1B; }
+  .days-chip.ok { background: var(--green-light); color: #065F46; }
+
+  .tip { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 8px 12px; margin-top: 10px; line-height: 1.6; border-left: 3px solid var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ Aarush's Apply Tool</div>
+  <div class="sub">Internship Application System · Deadline: 12 Jul 2026</div>
+</header>
+
+<div class="container">
+
+  <!-- LEFT: Email Generator -->
+  <div>
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+        Email generator
+      </div>
+
+      <label>Company name</label>
+      <input id="company" placeholder="e.g. Certcube Labs" oninput="generate()" />
+
+      <label>Role</label>
+      <input id="role" placeholder="e.g. Cybersecurity Intern" oninput="generate()" />
+
+      <label>Contact name (if known)</label>
+      <input id="contact" placeholder="e.g. Rahul / HR Team" oninput="generate()" />
+
+      <div class="row2">
+        <div>
+          <label>Email type</label>
+          <select id="email-type" onchange="generate()">
+            <option value="cold">Cold outreach</option>
+            <option value="listing">Job listing apply</option>
+            <option value="followup">Follow-up</option>
+          </select>
+        </div>
+        <div>
+          <label>Location pref</label>
+          <select id="loc-pref" onchange="generate()">
+            <option value="remote">Remote preferred</option>
+            <option value="delhi">Delhi/NCR OK</option>
+            <option value="both">Remote or Delhi</option>
+          </select>
+        </div>
+      </div>
+
+      <label>One custom line about this company (optional)</label>
+      <input id="custom-line" placeholder="e.g. saw your blog post on web app recon..." oninput="generate()" />
+
+      <div class="tip">💡 The more specific the custom line, the better your reply rate. Even one sentence showing you looked at them works.</div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="openGmail()">Open in Gmail ↗</button>
+        <button class="btn btn-secondary" onclick="copyEmail()">Copy email</button>
+        <button class="btn btn-secondary" onclick="copySubject()">Copy subject</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Preview -->
+  <div>
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Email preview
+      </div>
+      <div class="preview-label">Subject</div>
+      <div class="subject-preview" id="subject-preview">Fill in the form to generate your email →</div>
+      <div class="preview-label" style="margin-top:12px">Body</div>
+      <div class="preview-box" id="body-preview">Your personalised email will appear here.</div>
+    </div>
+  </div>
+
+  <!-- FULL WIDTH: Tracker -->
+  <div class="full-width card">
+    <div class="section-head">Application tracker</div>
+
+    <div class="stats-row">
+      <div class="stat-pill">Total: <span id="t-total">0</span></div>
+      <div class="stat-pill">Applied: <span id="t-applied">0</span></div>
+      <div class="stat-pill">Replied: <span id="t-replied">0</span></div>
+      <div class="stat-pill">Days left: <span id="t-days">0</span></div>
+    </div>
+
+    <table class="tracker-table">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Role</th>
+          <th>Type</th>
+          <th>Stipend</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="tracker-body"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ME = {
+  name: "Aarush Jain",
+  email: "aarushjain00006@gmail.com",
+  phone: "+91 70424 88853",
+  portfolio: "zke-7d6.github.io",
+  github: "github.com/zke-7D6",
+  linkedin: "linkedin.com/in/aarush-jain-0768aa335",
+  college: "MAIMS Delhi",
+  degree: "BCA (2024–2028)",
+  available: "mid-June 2026",
+  duration: "1–3 months"
+};
+
+const TARGETS = [
+  {id:1,company:"Trustable Solutions",role:"Cyber Security Intern",type:"listing",priority:"high",stipend:"₹4k–6k",location:"remote",status:"not started",notes:"10 openings"},
+  {id:2,company:"CloudZapier",role:"Cyber Security Intern",type:"listing",priority:"high",stipend:"₹10k–20k",location:"remote",status:"not started",notes:"Best stipend balance"},
+  {id:3,company:"Qubixo",role:"Cyber Security Intern",type:"listing",priority:"high",stipend:"₹10k–20k",location:"remote",status:"not started",notes:"Strong fit"},
+  {id:4,company:"Unique Infosolution",role:"VAPT Intern",type:"listing",priority:"high",stipend:"TBD",location:"remote",status:"not started",notes:"20 seats, freshers"},
+  {id:5,company:"Experience My India",role:"Cyber Security Intern",type:"listing",priority:"med",stipend:"₹5k–15k",location:"remote",status:"not started",notes:"VAPT focused"},
+  {id:6,company:"Tensai Ventures",role:"Cyber Security Intern",type:"listing",priority:"med",stipend:"₹10k",location:"remote",status:"not started",notes:""},
+  {id:7,company:"Symonis",role:"Cyber Security Intern",type:"listing",priority:"med",stipend:"₹7.5k–15k",location:"remote",status:"not started",notes:""},
+  {id:8,company:"Stackwise",role:"Ethical Hacker",type:"listing",priority:"med",stipend:"₹27k",location:"remote",status:"not started",notes:"Verify if real"},
+  {id:9,company:"Certcube Labs",role:"Cybersecurity Intern",type:"cold",priority:"high",stipend:"TBD",location:"delhi",status:"not started",notes:"Direct apply"},
+  {id:10,company:"CyberSapiens",role:"Security Intern",type:"cold",priority:"high",stipend:"TBD",location:"delhi",status:"not started",notes:""},
+  {id:11,company:"Cryptus Cyber Security",role:"Ethical Hacking Intern",type:"cold",priority:"med",stipend:"TBD",location:"delhi",status:"not started",notes:"Summer 2026 program"},
+  {id:12,company:"Swiftsafe",role:"Cybersecurity Intern",type:"cold",priority:"med",stipend:"TBD",location:"remote",status:"not started",notes:""},
+];
+
+const STATUSES = ["not started","applied","followed up","replied","rejected","offer"];
+
+function daysLeft(){
+  return Math.max(0,Math.ceil((new Date('2026-07-12')-new Date())/(86400000)));
+}
+
+function generate(){
+  const company = document.getElementById('company').value.trim() || '[Company]';
+  const role = document.getElementById('role').value.trim() || '[Role]';
+  const contact = document.getElementById('contact').value.trim() || 'Hi';
+  const type = document.getElementById('email-type').value;
+  const loc = document.getElementById('loc-pref').value;
+  const custom = document.getElementById('custom-line').value.trim();
+
+  const greeting = contact && contact !== 'Hi' ? `Hi ${contact},` : 'Hi,';
+  const locLine = loc === 'remote' ? 'remote' : loc === 'delhi' ? 'Delhi/NCR based or remote' : 'remote or Delhi/NCR based';
+
+  let subject = '';
+  let body = '';
+
+  if(type === 'cold'){
+    subject = `Internship Inquiry — Cybersecurity / Ethical Hacking | ${ME.name}`;
+    body = `${greeting}
+
+I came across ${company} while looking into cybersecurity firms and${custom ? ' ' + custom + '.' : ' was genuinely interested in your work.'}
+
+I'm ${ME.name}, a first-year BCA student at ${ME.college} (${ME.degree}). I interned at Vouchagram India where I worked on web application testing — intercepting and analyzing HTTP traffic with Burp Suite and building Selenium automation scripts for regression testing. Outside of that I independently built and shipped FitQuest, a complete cross-platform fitness app (Flutter/Dart), and I'm currently building a browser game from scratch.
+
+I'm pursuing the offensive side of security — ethical hacking, pen testing, and understanding how systems break. I'm actively studying for CompTIA Security+ and have CEH/OSCP on the roadmap.
+
+I'm looking for a ${locLine} internship, available from ${ME.available} for ${ME.duration}. If there's any scope for an intern who can contribute to web app testing, vulnerability research, or security tooling — I'd genuinely like to be considered.
+
+Happy to share my resume or take a technical task.
+
+${ME.name}
+${ME.email} | ${ME.phone}
+Portfolio: ${ME.portfolio}
+GitHub: ${ME.github}`;
+
+  } else if(type === 'listing'){
+    subject = `Application — ${role} | ${ME.name}`;
+    body = `${greeting}
+
+I'm writing to apply for the ${role} position at ${company}.${custom ? ' ' + custom + '.' : ''}
+
+I'm ${ME.name}, a first-year BCA student at ${ME.college}. I interned at Vouchagram India where I worked on web application testing using Burp Suite and built Selenium automation scripts for browser-based regression testing. I also independently built and shipped FitQuest, a complete cross-platform fitness app, as sole developer.
+
+I'm focused on offensive security and actively working toward ethical hacking and pen testing. I'm studying for CompTIA Security+ with CEH/OSCP as longer-term goals.
+
+Available ${locLine} from ${ME.available} for ${ME.duration}.
+
+Resume and portfolio attached. Happy to take any technical screening task.
+
+${ME.name}
+${ME.email} | ${ME.phone}
+${ME.portfolio}`;
+
+  } else {
+    subject = `Following up — ${role} Application | ${ME.name}`;
+    body = `${greeting}
+
+I applied for the ${role} position at ${company} a week ago and wanted to follow up briefly.
+
+I'm still very interested in the role and happy to provide anything additional — resume, portfolio, or a technical task.
+
+${ME.name}
+${ME.email} | ${ME.phone}`;
+  }
+
+  document.getElementById('subject-preview').textContent = subject;
+  document.getElementById('body-preview').textContent = body;
+  document.getElementById('subject-preview')._subject = subject;
+  document.getElementById('body-preview')._body = body;
+}
+
+function openGmail(){
+  const subject = document.getElementById('subject-preview')._subject || document.getElementById('subject-preview').textContent;
+  const body = document.getElementById('body-preview')._body || document.getElementById('body-preview').textContent;
+  if(!subject || subject.includes('Fill in')) { showToast('Fill in the form first'); return; }
+  const url = `https://mail.google.com/mail/?view=cm&fs=1&to=&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(url,'_blank');
+  showToast('Opened in Gmail ✓');
+}
+
+function copyEmail(){
+  const body = document.getElementById('body-preview')._body || document.getElementById('body-preview').textContent;
+  if(!body || body.includes('appear here')) { showToast('Generate email first'); return; }
+  navigator.clipboard.writeText(body).then(()=>showToast('Email body copied ✓'));
+}
+
+function copySubject(){
+  const subject = document.getElementById('subject-preview')._subject || document.getElementById('subject-preview').textContent;
+  if(!subject || subject.includes('Fill in')) { showToast('Generate email first'); return; }
+  navigator.clipboard.writeText(subject).then(()=>showToast('Subject copied ✓'));
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function updateStats(){
+  const applied = TARGETS.filter(r=>['applied','followed up','replied','offer'].includes(r.status)).length;
+  const replied = TARGETS.filter(r=>['replied','offer'].includes(r.status)).length;
+  document.getElementById('t-total').textContent = TARGETS.length;
+  document.getElementById('t-applied').textContent = applied;
+  document.getElementById('t-replied').textContent = replied;
+  document.getElementById('t-days').textContent = daysLeft();
+}
+
+function renderTracker(){
+  const body = document.getElementById('tracker-body');
+  body.innerHTML = TARGETS.map(r=>{
+    const pClass = r.priority==='high'?'tag-high':r.priority==='med'?'tag-med':'tag-low';
+    const lClass = r.location==='remote'?'tag-remote':'tag-delhi';
+    const opts = STATUSES.map(s=>`<option value="${s}"${s===r.status?' selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('');
+    return `<tr>
+      <td style="font-weight:600;font-size:13px">${r.company}</td>
+      <td style="color:var(--muted);font-size:12px">${r.role}</td>
+      <td><span class="tag ${lClass}">${r.location==='remote'?'Remote':'Delhi'}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${r.stipend}</td>
+      <td><span class="tag ${pClass}">${r.priority.charAt(0).toUpperCase()+r.priority.slice(1)}</span></td>
+      <td><select class="status-select" onchange="updateStatus(${r.id},this.value)">${opts}</select></td>
+      <td><button class="btn btn-secondary" style="font-size:12px;padding:5px 12px" onclick="prefillEmail(${r.id})">Draft email</button></td>
+    </tr>`;
+  }).join('');
+  updateStats();
+}
+
+function updateStatus(id,val){
+  const r = TARGETS.find(t=>t.id===id);
+  if(r){ r.status=val; updateStats(); showToast('Status updated ✓'); }
+}
+
+function prefillEmail(id){
+  const r = TARGETS.find(t=>t.id===id);
+  if(!r) return;
+  document.getElementById('company').value = r.company;
+  document.getElementById('role').value = r.role;
+  document.getElementById('email-type').value = r.type==='cold'?'cold':'listing';
+  document.getElementById('loc-pref').value = r.location==='remote'?'remote':'delhi';
+  document.getElementById('contact').value = '';
+  document.getElementById('custom-line').value = '';
+  generate();
+  window.scrollTo({top:0,behavior:'smooth'});
+  showToast(`Drafted email for ${r.company}`);
+}
+
+renderTracker();
+generate();
+</script>
+</body>
+</html>
